@@ -17,7 +17,8 @@ jobs:
       - run: cd packages/knx && dart test
       - run: cd packages/knx_io && dart test
   python:
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 (ubuntu-latest) has no Python 3.9 any more, the oldest version we support.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ["3.9", "3.13"]
