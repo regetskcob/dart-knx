@@ -55,9 +55,10 @@ double? dptNumericValue(Dpt? dpt, List<int> data, {required bool small}) {
   final bd = ByteData.sublistView(Uint8List.fromList(data));
   return switch ((dpt?.main, data.length)) {
     (5, 1) when dpt!.sub == 1 => data[0] * 100 / 255,
+    (5, 1) when dpt!.sub == 3 => data[0] * 360 / 255,
     (5 || 6 || null, 1) => dpt?.main == 6 ? bd.getInt8(0).toDouble() : data[0].toDouble(),
     (7, 2) => bd.getUint16(0).toDouble(),
-    (8, 2) => bd.getInt16(0).toDouble(),
+    (8, 2) => dpt!.sub == 10 ? bd.getInt16(0) / 100 : bd.getInt16(0).toDouble(),
     (9 || null, 2) => decodeDpt9(data),
     (12, 4) => bd.getUint32(0).toDouble(),
     (13, 4) => bd.getInt32(0).toDouble(),
@@ -72,6 +73,7 @@ String dptUnit(Dpt d) =>
       5 => const {1: '%', 3: '°'}[d.sub],
       6 => d.sub == 1 ? '%' : null,
       7 => _unit7[d.sub],
+      8 => d.sub == 10 ? '%' : null,
       9 => _unit9[d.sub],
       13 => _unit13[d.sub],
       14 => _unit14[d.sub],
@@ -168,7 +170,8 @@ bool canEncodeDpt(Dpt dpt) => const {1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 1
       final r = v.round();
       return r >= 0 && r <= 0xFFFF ? (small: null, data: [r >> 8, r & 0xFF]) : null;
     case 8:
-      final r = v.round();
+      // 8.010 counts in steps of 0.01 %.
+      final r = (dpt.sub == 10 ? v * 100 : v).round();
       return r >= -32768 && r <= 32767 ? (small: null, data: [(r >> 8) & 0xFF, r & 0xFF]) : null;
     case 12:
       final r = v.round();
