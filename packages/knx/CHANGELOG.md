@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4
+
+- `encodeForDpt`: a percentage for DPT 8.010 is written in steps of 0.01 %. "50" used to go out
+  as 0.5 %.
+- `dptNumericValue`: DPT 5.003 in degrees (0…360) and DPT 8.010 in percent. Both came back as raw
+  numbers; thresholds set against those need adjusting.
+- `dptUnit`: "%" for DPT 8.010.
+
 ## 0.2.3
 
 - `TapMerger`: the merged telegram comes from the tap point on the sender's line, the sighting
